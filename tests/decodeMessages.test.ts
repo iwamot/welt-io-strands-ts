@@ -48,11 +48,11 @@ test("preserves contents and order while restoring each upload's own bytes", () 
         const group = selected.slice(i, i + width);
         messages.push(
           { role: "user", content: group.map(([wire]) => wire) },
-          { role: "assistant", content: [{ text: "reply " + i }] },
+          { role: "assistant", content: [{ text: `reply ${i}` }] },
         );
         expected.push(
           { role: "user", content: group.map(([, block]) => block) },
-          { role: "assistant", content: [{ text: "reply " + i }] },
+          { role: "assistant", content: [{ text: `reply ${i}` }] },
         );
       }
       const before = structuredClone(messages);
