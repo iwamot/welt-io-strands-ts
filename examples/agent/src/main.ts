@@ -214,9 +214,19 @@ const sampleDraftReport = tool({
 // documents for the model would.
 const FILES_FROM = ["create_sample_file", "sample_draft_report"];
 
+// What the model is told about the thread it replies in. Welt puts each
+// person's name in front of their message, and a model told nothing about
+// it may start its own reply with a name too.
+const SYSTEM_PROMPT = [
+  "You are an assistant taking part in a Slack thread, where several people may write.",
+  'Each person\'s message in the conversation starts with their name, like "@name: ", so that you can tell who said what. Your own replies are already posted under your name, so begin each reply with its content.',
+  "Your replies are shown in Slack as Markdown, so headings, lists, tables, and code blocks all display as written.",
+].join("\n\n");
+
 function newAgent(): Agent {
   return new Agent({
     model,
+    systemPrompt: SYSTEM_PROMPT,
     tools: [
       currentTime,
       createSampleFile,
