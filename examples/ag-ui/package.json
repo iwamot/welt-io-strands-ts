@@ -1,0 +1,27 @@
+{
+  "name": "welt-io-strands-ts-example-ag-ui",
+  "private": true,
+  "description": "A small agent that speaks AG-UI, built on Strands Agents, for Welt to drive without an adapter.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ag-ui/a2ui-toolkit": "0.0.5",
+    "@ag-ui/aws-strands": "1.0.2",
+    "@ag-ui/client": "1.0.5",
+    "@ag-ui/core": "1.0.5",
+    "@ag-ui/encoder": "1.0.5",
+    "@aws-sdk/client-s3": "3.1183.0",
+    "@strands-agents/sdk": "1.27.0",
+    "express": "5.3.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2"
+  }
+}
