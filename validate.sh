@@ -10,7 +10,8 @@ mise install
 aube install --frozen-lockfile
 # Monty WASI shim: Apache-2.0 with additional redistribution permissions.
 # fast-sha256 (via @anthropic-ai/sdk in the harness example): Unlicense.
-mise run licenses node '(Apache-2.0 WITH LLVM-exception)' Unlicense
+# @bufbuild/protobuf (via @ag-ui/encoder in the AG-UI example): both permissive.
+mise run licenses node '(Apache-2.0 WITH LLVM-exception)' Unlicense '(Apache-2.0 AND BSD-3-Clause)'
 aube audit --fix update --ignore-unfixable
 aube run prune
 aube run check:write
