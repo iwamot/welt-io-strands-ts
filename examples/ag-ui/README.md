@@ -1,6 +1,6 @@
 # AG-UI Agent
 
-A Strands agent that speaks [AG-UI](https://docs.ag-ui.com), served by [@ag-ui/aws-strands](https://www.npmjs.com/package/@ag-ui/aws-strands). Welt talks to it without an adapter, so this example does not use @welt-io/strands. See Welt's [Agents That Speak AG-UI](https://github.com/iwamot/welt/blob/main/docs/ag-ui.md).
+A Strands agent that speaks [AG-UI](https://docs.ag-ui.com), served by [@ag-ui/aws-strands](https://www.npmjs.com/package/@ag-ui/aws-strands). Welt talks to it without an adapter, so this example does not use @welt-io/strands. See Welt's [Agents That Speak AG-UI](https://github.com/iwamot/welt/blob/v0.12.0/docs/ag-ui.md).
 
 It can tell the time, put a file in the thread, and ask for approval before a tool runs.
 
@@ -15,7 +15,7 @@ npm install @ag-ui/aws-strands @ag-ui/core @strands-agents/sdk @aws-sdk/client-s
 node main.ts
 ```
 
-The server listens on port 8080. Connect Welt using its [local Quick Start](https://github.com/iwamot/welt#quick-start), with `AGENT_PROTOCOL=ag-ui` in Welt's environment. AWS credentials are resolved through the standard SDK chain.
+The server listens on port 8080. Connect Welt using its [local Quick Start](https://github.com/iwamot/welt/tree/v0.12.0#quick-start), with `AGENT_PROTOCOL=ag-ui` in Welt's environment. AWS credentials are resolved through the standard SDK chain.
 
 `MODEL_ID` defaults to `global.anthropic.claude-sonnet-4-6`. `BEDROCK_REGION` selects the model's region; unset, it follows `BedrockModel`'s normal region resolution. Enable access to the selected model in Amazon Bedrock.
 

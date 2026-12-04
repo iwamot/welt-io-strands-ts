@@ -15,7 +15,7 @@ npm install @strands-agents/harness @strands-agents/sdk @welt-io/strands bedrock
 node main.ts
 ```
 
-The server listens on port 8080. Connect Welt using its [local Quick Start](https://github.com/iwamot/welt#quick-start). AWS credentials are resolved through the AWS SDK for JavaScript's standard credential chain.
+The server listens on port 8080. Connect Welt using its [local Quick Start](https://github.com/iwamot/welt/tree/v0.12.0#quick-start). AWS credentials are resolved through the AWS SDK for JavaScript's standard credential chain.
 
 `MODEL_ID` defaults to `global.anthropic.claude-sonnet-4-6`. `BEDROCK_REGION` selects the model's region; unset, it follows `BedrockModel`'s normal region resolution (`AWS_REGION`, the profile's region, then `us-west-2`). Enable access to the selected model in Amazon Bedrock.
 
