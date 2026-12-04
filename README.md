@@ -39,7 +39,7 @@ app.run();
 
 The Agent is yours to choose, one payload at a time. An agent with approval tools keeps the interrupted runs it needs to resume; [`examples/agent`](examples/agent) keeps each one in an S3 bucket as a Strands snapshot, written when its interrupts stream out and removed when their answers arrive, so that the answers can resume it in whichever process receives them.
 
-To see it in Slack, run the file (`node main.ts`). It serves on port 8080, where Welt's local mode reaches it, so follow [Welt's Quick Start](https://github.com/iwamot/welt#quick-start) with this file in place of the example agent. To deploy, follow the example's [AgentCore Runtime](examples/agent#deploy-to-agentcore-runtime) section with this file in place of the downloaded `main.ts`, then point Welt's `AGENT_ARN` at the runtime. On [Lambda Web Functions](examples/agent#deploy-to-aws-lambda-web-functions), the file also has to serve on the address the runtime names in `AWS_LAMBDA_HTTP_ENDPOINT`, as the example's does; point Welt's `AGENT_URL` at the Web Function.
+To see it in Slack, run the file (`node main.ts`). It serves on port 8080, where Welt's local mode reaches it, so follow [Welt's Quick Start](https://github.com/iwamot/welt/tree/v0.12.0#quick-start) with this file in place of the example agent. To deploy, follow the example's [AgentCore Runtime](examples/agent#deploy-to-agentcore-runtime) section with this file in place of the downloaded `main.ts`, then point Welt's `AGENT_ARN` at the runtime. On [Lambda Web Functions](examples/agent#deploy-to-aws-lambda-web-functions), the file also has to serve on the address the runtime names in `AWS_LAMBDA_HTTP_ENDPOINT`, as the example's does; point Welt's `AGENT_URL` at the Web Function.
 
 See [`examples/agent`](examples/agent) for the full version — the smallest complete agent built on this package (text streaming, tool use, file output, file input, and human-approval tools). The sections below cover `startReply` and the adapters it wires in.
 
@@ -61,7 +61,7 @@ Something misbehaving inside that range is worth an [issue](https://github.com/i
 
 ## API
 
-The wire between Welt and the agent is JSON, specified by [Welt's wire contract](https://github.com/iwamot/welt/blob/main/docs/wire.md). Strands speaks nearly the same shapes, but not exactly, in either direction. Two functions adapt the inbound payload, two the outbound stream. `startReply` wires the inbound pair into a stream (`interruptReason` serves the tools themselves); reach for the pieces directly when your handler needs a shape of its own — messages to edit before the run, an agent to stream some other way.
+The wire between Welt and the agent is JSON, specified by [Welt's wire contract](https://github.com/iwamot/welt/blob/v0.12.0/docs/wire.md). Strands speaks nearly the same shapes, but not exactly, in either direction. Two functions adapt the inbound payload, two the outbound stream. `startReply` wires the inbound pair into a stream (`interruptReason` serves the tools themselves); reach for the pieces directly when your handler needs a shape of its own — messages to edit before the run, an agent to stream some other way.
 
 ### Reply
 
@@ -102,7 +102,7 @@ Reduces the events of `Agent.stream()` — objects Welt does not render — to t
 |---|---|---|
 | Text deltas | `data` | The streamed reply |
 | Tool-use starts and tool results | `current_tool_use` / `tool_result` | "Using tool" indicators (tool output stays off the wire) |
-| Image/document/video blocks the assistant message carries, or a tool named in `filesFrom` returns | `file` | An uploaded file ([size limits](https://github.com/iwamot/welt/blob/main/docs/wire.md#limits)) |
+| Image/document/video blocks the assistant message carries, or a tool named in `filesFrom` returns | `file` | An uploaded file ([size limits](https://github.com/iwamot/welt/blob/v0.12.0/docs/wire.md#limits)) |
 | Interrupts pending in the final result | `interrupt` | Buttons and/or a text field |
 
 **Files the model generates** do not reach the thread on the SDK's built-in model providers. The adapter uploads file blocks in an assistant message, but the SDK's stream aggregation builds only text, tool use, reasoning, and citation blocks, so the thread gets files only from tools named in `filesFrom`.
@@ -127,7 +127,7 @@ Each event carries only what Welt reads — a `current_tool_use` is the name and
 
 #### `interruptReason(spec)`
 
-Builds the structured reason Welt renders as a message with the specified widgets — the approve and reject buttons Welt words and values itself (`approve`, `reject`), choice buttons of your own (`options`), a free-text field (`input`), or any combination. `approve` and `reject` answer with `true` and `false`, so a question whose decision is approval asks for them by name instead of inventing values; `{}` takes Welt's wording, and a `label` or `style` overrides it. An option's `value` is any JSON value, and the pressed button answers with it as it was declared. With no widget at all the message renders as itself and Welt's default buttons answer it. The specs are [the wire's own shapes](https://github.com/iwamot/welt/blob/main/docs/wire.md#interrupt), typed as `ReasonSpec` over `DecisionSpec`, `OptionSpec`, and `InputSpec`, and omitted fields keep Welt's defaults:
+Builds the structured reason Welt renders as a message with the specified widgets — the approve and reject buttons Welt words and values itself (`approve`, `reject`), choice buttons of your own (`options`), a free-text field (`input`), or any combination. `approve` and `reject` answer with `true` and `false`, so a question whose decision is approval asks for them by name instead of inventing values; `{}` takes Welt's wording, and a `label` or `style` overrides it. An option's `value` is any JSON value, and the pressed button answers with it as it was declared. With no widget at all the message renders as itself and Welt's default buttons answer it. The specs are [the wire's own shapes](https://github.com/iwamot/welt/blob/v0.12.0/docs/wire.md#interrupt), typed as `ReasonSpec` over `DecisionSpec`, `OptionSpec`, and `InputSpec`, and omitted fields keep Welt's defaults:
 
 ```ts
 const answer = context.interrupt<boolean | string>({
@@ -143,7 +143,7 @@ const answer = context.interrupt<boolean | string>({
 
 Building the reason through this helper is what makes a typo an error. `ToolContext.interrupt` takes its reason as `JSONValue`, so an object literal handed to it directly is checked for being JSON and nothing more, and Welt's reaction to a reason it cannot match is its default buttons — no error, no log, just widgets you did not ask for. The typed parameters catch a misspelled key before the run; the checks inside catch it in the runs the types miss, since TypeScript's excess-property check fires on an object literal written at the call site and not on one that reached it through a variable. A wrong type throws a `TypeError`, an unknown key or an empty required string an `Error`. What they check is the shape, not the size: how many buttons one Slack block holds, and how long a button value may be, are Welt's to enforce.
 
-[Welt's Interrupts doc](https://github.com/iwamot/welt/blob/main/docs/interrupts.md) covers the Slack side: how each reason renders, who can answer, multiple questions, and expiry. On the Strands side:
+[Welt's Interrupts doc](https://github.com/iwamot/welt/blob/v0.12.0/docs/interrupts.md) covers the Slack side: how each reason renders, who can answer, multiple questions, and expiry. On the Strands side:
 
 - **Prefix your interrupt names** (`myapp-deploy-approval`). An interrupt id is the name joined to the scope it was raised in, and the scopes differ: a tool's own `interrupt()` and a `BeforeToolCallEvent` hook are both scoped to the tool call, while a `BeforeToolsEvent` hook is scoped to the whole event. A prefix keeps names apart whichever scope they land in, as the agent grows.
 - **Strands' ready-made [`HumanInTheLoop`](https://strandsagents.com/docs/user-guide/sdk/agents/interventions/human-in-the-loop/) intervention works over Welt as-is** (`import { HumanInTheLoop } from "@strands-agents/sdk/vended-interventions/hitl"`). Its string reasons render with Welt's default buttons, and its default evaluator reads the `true` they answer with as approval. Leave `ask` unset: setting it — to `"stdio"` or to a callback of your own — switches the intervention to collecting the answer inline, blocking the run until it returns, while Welt delivers an answer in a later invocation. The default interrupt/resume mode is the one Welt drives.
